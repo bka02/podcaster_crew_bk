@@ -52,8 +52,9 @@ class Podcaster():
     # task dependencies, and task callbacks, check out the documentation:
     # https://docs.crewai.com/concepts/tasks#overview-of-a-task
     @before_kickoff
-    def _ensure_outputs_dir(self):
+    def _ensure_outputs_dir(self, inputs):
         os.makedirs(os.path.join(os.getcwd(), 'outputs'), exist_ok=True)
+        return inputs
     @task
     def research_task(self) -> Task:
         return Task(
