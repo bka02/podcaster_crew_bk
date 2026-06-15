@@ -44,11 +44,23 @@ file_read_tool = FileReadTool()
 search_tool = SerperDevTool()
 
 
+_gemini_voice_tool_generated_path: str | None = None
+
+
 @tool
 def gemini_voice_tool(script: str) -> str:
     """
-    Use this tool to generate a voice for the text.
+    Use this tool to generate a voice for the text. Call this exactly once per
+    run with the final, complete script. Subsequent calls within the same
+    process are no-ops that return the path of the already-generated audio file.
     """
+    global _gemini_voice_tool_generated_path
+    if _gemini_voice_tool_generated_path is not None:
+        return (
+            f"Audio already generated for this run at "
+            f"{_gemini_voice_tool_generated_path}. Skipping duplicate call."
+        )
+
     client = genai.Client(api_key=(os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")))
     
     response = client.models.generate_content(
@@ -107,4 +119,5 @@ def gemini_voice_tool(script: str) -> str:
     timestamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     filename = os.path.join(output_dir, f"podcast-{timestamp}.wav")
     wave_file(filename, audio_bytes)
+    _gemini_voice_tool_generated_path = filename
     return filename

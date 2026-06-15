@@ -44,6 +44,7 @@ class Podcaster():
         return Agent(
             config=self.agents_config['scriptwriter'], # type: ignore[index]
             verbose=True,
+            max_iter=8,
             tools=[file_writer_tool, file_read_tool, gemini_voice_tool]
         )
     
