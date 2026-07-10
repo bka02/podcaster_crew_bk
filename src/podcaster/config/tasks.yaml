@@ -18,12 +18,14 @@ reporting_task:
 
 scripting_task:
   description: >
-    Review the report and plan, and write an elaborate podcast script between two hosts
-    who are knowledgable about the topic and yet are fun on podcast.
-    Finalize the complete script in full before doing anything else. Then call
-    `gemini_voice_tool` exactly once, passing the final complete script.
-    Do not call `gemini_voice_tool` more than once, do not call it on partial
-    drafts, and do not retry it if it succeeds.
+    Review the report and write an elaborate, fun, and natural podcast script
+    between two knowledgeable hosts named "Jone" and "Jane".
+    Output ONLY the final podcast script itself: alternating lines labelled by
+    speaker name ("Jone:" and "Jane:"), including sound effects, laughs, and
+    silences where appropriate. Do not include any commentary, code blocks,
+    tool calls, or explanations before or after the script.
   expected_output: >
-    A full script with speaker labels, sound effects, laughs, silences, and every last bit of details. Pass that to gemini voice tool to generate and save podcast. "Jone" and "Jane" are the speakers, give them dialogues by name.
+    A complete podcast script as plain text with each line prefixed by the
+    speaker name "Jone:" or "Jane:", including stage directions for sound
+    effects and laughs. No surrounding commentary or code fences.
   agent: scriptwriter

@@ -1,8 +1,8 @@
 from crewai import Agent, Crew, Process, Task
-from crewai.project import CrewBase, agent, crew, task, before_kickoff
+from crewai.project import CrewBase, agent, crew, task, before_kickoff, after_kickoff
 from crewai.agents.agent_builder.base_agent import BaseAgent
 from typing import List
-from .tools import search_tool, file_writer_tool, file_read_tool, gemini_voice_tool
+from .tools import search_tool, file_writer_tool, file_read_tool, generate_podcast_audio
 import os
 from datetime import datetime
 
@@ -45,10 +45,10 @@ class Podcaster():
             config=self.agents_config['scriptwriter'], # type: ignore[index]
             verbose=True,
             max_iter=8,
-            tools=[file_writer_tool, file_read_tool, gemini_voice_tool]
+            tools=[file_writer_tool, file_read_tool]
         )
-    
-    
+
+
     # To learn more about structured task outputs,
     # task dependencies, and task callbacks, check out the documentation:
     # https://docs.crewai.com/concepts/tasks#overview-of-a-task
@@ -56,6 +56,15 @@ class Podcaster():
     def _ensure_outputs_dir(self, inputs):
         os.makedirs(os.path.join(os.getcwd(), 'outputs'), exist_ok=True)
         return inputs
+
+    @after_kickoff
+    def _generate_podcast_audio(self, result):
+        """Deterministically generate exactly one podcast audio file from the
+        final script produced by the scripting task."""
+        script = result.tasks_output[-1].raw if result.tasks_output else result.raw
+        audio_path = generate_podcast_audio(script)
+        print(f"Podcast audio generated: {audio_path}")
+        return result
     @task
     def research_task(self) -> Task:
         return Task(

@@ -44,25 +44,17 @@ file_read_tool = FileReadTool()
 search_tool = SerperDevTool()
 
 
-_gemini_voice_tool_generated_path: str | None = None
+def generate_podcast_audio(script: str) -> str:
+    """Generate a single multi-speaker podcast audio file from the given script.
 
-
-@tool
-def gemini_voice_tool(script: str) -> str:
+    Returns the path to the written .wav file. Intended to be called exactly
+    once per crew run (e.g. from an @after_kickoff hook).
     """
-    Use this tool to generate a voice for the text. Call this exactly once per
-    run with the final, complete script. Subsequent calls within the same
-    process are no-ops that return the path of the already-generated audio file.
-    """
-    global _gemini_voice_tool_generated_path
-    if _gemini_voice_tool_generated_path is not None:
-        return (
-            f"Audio already generated for this run at "
-            f"{_gemini_voice_tool_generated_path}. Skipping duplicate call."
-        )
+    if not script or not script.strip():
+        raise ValueError("Cannot generate audio from an empty script.")
 
     client = genai.Client(api_key=(os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")))
-    
+
     response = client.models.generate_content(
         model="gemini-2.5-flash-preview-tts",
         contents=script,
@@ -72,7 +64,7 @@ def gemini_voice_tool(script: str) -> str:
                 multi_speaker_voice_config=types.MultiSpeakerVoiceConfig(
                     speaker_voice_configs=[
                     types.SpeakerVoiceConfig(
-                        speaker='Joe',
+                        speaker='Jone',
                         voice_config=types.VoiceConfig(
                             prebuilt_voice_config=types.PrebuiltVoiceConfig(
                                 voice_name='Kore',
@@ -92,7 +84,7 @@ def gemini_voice_tool(script: str) -> str:
             )
         )
     )
-    
+
     parts = getattr(response.candidates[0].content, 'parts', [])
     inline = None
     for p in parts:
@@ -119,5 +111,11 @@ def gemini_voice_tool(script: str) -> str:
     timestamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     filename = os.path.join(output_dir, f"podcast-{timestamp}.wav")
     wave_file(filename, audio_bytes)
-    _gemini_voice_tool_generated_path = filename
     return filename
+
+
+@tool
+def gemini_voice_tool(script: str) -> str:
+    """Generate a multi-speaker podcast voice-over from the final script and
+    save it as a .wav file. Returns the path to the generated audio file."""
+    return generate_podcast_audio(script)
